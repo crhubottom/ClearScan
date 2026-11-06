@@ -5,3 +5,4 @@ torchvision
 pandas
 kagglehub
 tensorflow
+scikit-learn
