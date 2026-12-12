@@ -33,6 +33,30 @@ NUM_WORKERS = 1
 NUM_EPOCHS = 25
 THRESHOLD = 0.5
 
+# This script is intended to be placed in the project's EDA folder.
+PROJECT_DIR = Path(__file__).resolve().parent.parent
+DATASET_DIR = PROJECT_DIR / "datasets" / "fullNIH"
+
+# Supports either:
+# datasets/NIH/Data_Entry_2017.csv
+# datasets/NIH/archive/Data_Entry_2017.csv
+LABELS_PATH_OPTIONS = [
+    DATASET_DIR / "Data_Entry_2017.csv",
+    DATASET_DIR / "archive" / "Data_Entry_2017.csv",
+]
+
+LABELS_PATH = next(
+    (path for path in LABELS_PATH_OPTIONS if path.exists()),
+    None
+)
+
+if LABELS_PATH is None:
+    raise FileNotFoundError(
+        f"Could not find Data_Entry_2017.csv inside {DATASET_DIR}"
+    )
+
+MODEL_DIR = PROJECT_DIR / "models"
+MODEL_DIR.mkdir(parents=True, exist_ok=True)
 
 class NIHChestXrayDataset(Dataset):
     def __init__(self, dataframe, class_names, label_to_index, transform=None):
@@ -68,16 +92,40 @@ class NIHChestXrayDataset(Dataset):
 def load_data():
     df_data = pd.read_csv(LABELS_PATH)
 
-    image_files = [
-        path for path in IMAGE_DIR.rglob("*")
-        if path.is_file()
-        and path.suffix.lower() in {".png", ".jpg", ".jpeg"}
-    ]
+    image_extensions = {
+        ".jpg",
+        ".jpeg",
+        ".png",
+        ".bmp",
+        ".tif",
+        ".tiff"
+    }
+
+    # Search recursively through every image folder:
+    # images_001, images_002, ..., images_012
+    image_files = sorted(
+        path
+        for path in DATASET_DIR.rglob("*")
+        if (
+            path.is_file()
+            and path.suffix.lower() in image_extensions
+        )
+    )
+
+    if not image_files:
+        raise FileNotFoundError(
+            f"No image files were found inside {DATASET_DIR}"
+        )
 
     df_images = pd.DataFrame({
         "image_path": [str(path) for path in image_files],
         "Image Index": [path.name for path in image_files]
     })
+
+    # Prevent duplicate rows if the same image exists in multiple folders
+    df_images = df_images.drop_duplicates(
+        subset=["Image Index"]
+    ).reset_index(drop=True)
 
     df_matched = df_images.merge(
         df_data,
@@ -85,16 +133,15 @@ def load_data():
         how="left"
     )
 
-    print("Images found:", len(df_images))
-    print(
-        "Matched images:",
-        df_matched["Finding Labels"].notna().sum()
-    )
-    print(
-        "Unmatched images:",
-        df_matched["Finding Labels"].isna().sum()
-    )
+    matched_count = df_matched["Finding Labels"].notna().sum()
+    unmatched_count = df_matched["Finding Labels"].isna().sum()
 
+    print("Image folders searched:", DATASET_DIR)
+    print("Images found:", len(df_images))
+    print("Matched images:", matched_count)
+    print("Unmatched images:", unmatched_count)
+
+    # Keep only images with valid metadata
     df_model = df_matched.dropna(
         subset=["Finding Labels", "Patient ID"]
     ).copy()
@@ -110,7 +157,7 @@ def load_data():
         for index, label in enumerate(class_names)
     }
 
-    # Patient-level split prevents leakage between train, validation, and test.
+    # Patient-level split prevents leakage
     splitter = GroupShuffleSplit(
         n_splits=1,
         test_size=0.20,
