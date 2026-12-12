@@ -20,7 +20,14 @@ from torch.utils.data import DataLoader, Dataset
 from torchvision import models, transforms
 
 
-# This script is intended to be placed in the project's EDA folder.
+#To run this you must download and extract the entire 45gb NIH xray dataset to the datasets folder
+
+
+
+
+
+
+
 PROJECT_DIR = Path(__file__).resolve().parent.parent
 DATASET_DIR = PROJECT_DIR / "datasets" / "NIH"
 IMAGE_DIR = DATASET_DIR / "images_002"
@@ -28,13 +35,37 @@ LABELS_PATH = DATASET_DIR / "Data_Entry_2017.csv"
 MODEL_DIR = PROJECT_DIR / "models"
 MODEL_DIR.mkdir(parents=True, exist_ok=True)
 
+# Training settings.
 BATCH_SIZE = 64
 NUM_WORKERS = 1
 NUM_EPOCHS = 25
 THRESHOLD = 0.5
 
 
+PROJECT_DIR = Path(__file__).resolve().parent.parent
+DATASET_DIR = PROJECT_DIR / "datasets" / "fullNIH"
+
+
+LABELS_PATH_OPTIONS = [
+    DATASET_DIR / "Data_Entry_2017.csv",
+    DATASET_DIR / "archive" / "Data_Entry_2017.csv",
+]
+
+LABELS_PATH = next(
+    (path for path in LABELS_PATH_OPTIONS if path.exists()),
+    None
+)
+
+if LABELS_PATH is None:
+    raise FileNotFoundError(
+        f"Could not find Data_Entry_2017.csv inside {DATASET_DIR}"
+    )
+
+MODEL_DIR = PROJECT_DIR / "models"
+MODEL_DIR.mkdir(parents=True, exist_ok=True)
+
 class NIHChestXrayDataset(Dataset):
+    # Store image information and the transformations used by the DataLoader.
     def __init__(self, dataframe, class_names, label_to_index, transform=None):
         self.dataframe = dataframe.reset_index(drop=True)
         self.class_names = class_names
@@ -45,6 +76,7 @@ class NIHChestXrayDataset(Dataset):
         return len(self.dataframe)
 
     def __getitem__(self, index):
+        # Load one image and convert it to three color channels.
         row = self.dataframe.iloc[index]
 
         with Image.open(row["image_path"]) as image_file:
@@ -53,6 +85,7 @@ class NIHChestXrayDataset(Dataset):
         if self.transform:
             image = self.transform(image)
 
+        # Create a multi-label target vector for this image.
         target = torch.zeros(
             len(self.class_names),
             dtype=torch.float32
@@ -66,18 +99,43 @@ class NIHChestXrayDataset(Dataset):
 
 
 def load_data():
+    # Read the metadata and find all image files in the dataset folders.
     df_data = pd.read_csv(LABELS_PATH)
 
-    image_files = [
-        path for path in IMAGE_DIR.rglob("*")
-        if path.is_file()
-        and path.suffix.lower() in {".png", ".jpg", ".jpeg"}
-    ]
+    image_extensions = {
+        ".jpg",
+        ".jpeg",
+        ".png",
+        ".bmp",
+        ".tif",
+        ".tiff"
+    }
+
+    # Search recursively through every image folder:
+    # images_001, images_002, ..., images_012
+    image_files = sorted(
+        path
+        for path in DATASET_DIR.rglob("*")
+        if (
+            path.is_file()
+            and path.suffix.lower() in image_extensions
+        )
+    )
+
+    if not image_files:
+        raise FileNotFoundError(
+            f"No image files were found inside {DATASET_DIR}"
+        )
 
     df_images = pd.DataFrame({
         "image_path": [str(path) for path in image_files],
         "Image Index": [path.name for path in image_files]
     })
+
+    # Prevent duplicate rows if the same image exists in multiple folders
+    df_images = df_images.drop_duplicates(
+        subset=["Image Index"]
+    ).reset_index(drop=True)
 
     df_matched = df_images.merge(
         df_data,
@@ -85,16 +143,15 @@ def load_data():
         how="left"
     )
 
-    print("Images found:", len(df_images))
-    print(
-        "Matched images:",
-        df_matched["Finding Labels"].notna().sum()
-    )
-    print(
-        "Unmatched images:",
-        df_matched["Finding Labels"].isna().sum()
-    )
+    matched_count = df_matched["Finding Labels"].notna().sum()
+    unmatched_count = df_matched["Finding Labels"].isna().sum()
 
+    print("Image folders searched:", DATASET_DIR)
+    print("Images found:", len(df_images))
+    print("Matched images:", matched_count)
+    print("Unmatched images:", unmatched_count)
+
+    # Keep only images with valid metadata
     df_model = df_matched.dropna(
         subset=["Finding Labels", "Patient ID"]
     ).copy()
@@ -110,7 +167,7 @@ def load_data():
         for index, label in enumerate(class_names)
     }
 
-    # Patient-level split prevents leakage between train, validation, and test.
+    # Split by patient so images from one patient cannot appear in multiple sets.
     splitter = GroupShuffleSplit(
         n_splits=1,
         test_size=0.20,
@@ -166,6 +223,7 @@ def create_dataloaders(
     label_to_index,
     device
 ):
+    # Training uses random augmentation; validation and testing use fixed transforms.
     data_transforms = {
         "train": transforms.Compose([
             transforms.Resize((256, 256)),
@@ -214,6 +272,7 @@ def create_dataloaders(
 
     use_cuda = device.type == "cuda"
 
+    # DataLoaders provide images in batches during training and evaluation.
     dataloaders = {
         "train": DataLoader(
             image_datasets["train"],
@@ -250,7 +309,7 @@ def create_dataloaders(
 
 
 def calculate_pos_weight(df_train, class_names, label_to_index, device):
-    """Calculate a positive-label weight for every class."""
+    """Calculate a larger loss weight for rare positive labels."""
     targets = np.zeros(
         (len(df_train), len(class_names)),
         dtype=np.float32
@@ -289,6 +348,7 @@ def train_model(
     num_epochs=25,
     threshold=0.5
 ):
+    # Train the model and keep the checkpoint with the best validation F1 score.
     since = time.time()
     best_val_f1 = -1.0
 
@@ -299,6 +359,7 @@ def train_model(
         print("-" * 30)
 
         for phase in ["train", "val"]:
+            # Training updates weights; validation only measures performance.
             if phase == "train":
                 model.train()
             else:
@@ -320,13 +381,16 @@ def train_model(
                 optimizer.zero_grad(set_to_none=True)
 
                 with torch.set_grad_enabled(phase == "train"):
+                    # ResNet returns one logit for each possible condition.
                     outputs = model(inputs)
                     loss = criterion(outputs, labels)
 
                     if phase == "train":
+                        # Compute gradients and update the model parameters.
                         loss.backward()
                         optimizer.step()
 
+                # Convert logits to probabilities and apply the classification threshold.
                 probabilities = torch.sigmoid(outputs)
                 predictions = (probabilities >= threshold).int()
 
@@ -438,6 +502,7 @@ def train_model(
 
 
 def visualize_model(model, dataloaders, class_names, device, num_images=6):
+    # Display validation images with their predicted and actual labels.
     was_training = model.training
     model.eval()
 
@@ -499,6 +564,7 @@ def visualize_model(model, dataloaders, class_names, device, num_images=6):
 
 
 def main():
+    # Select the GPU when available; otherwise use the CPU.
     cudnn.benchmark = True
 
     device = torch.device(
@@ -531,10 +597,12 @@ def main():
     print("Label batch shape:", labels.shape)
     print("First image labels:", labels[0])
 
+    # Load a ResNet-18 pretrained on ImageNet.
     model_ft = models.resnet18(
         weights=models.ResNet18_Weights.DEFAULT
     )
 
+    # Replace the final layer so it predicts all NIH conditions.
     num_ftrs = model_ft.fc.in_features
     model_ft.fc = nn.Linear(
         num_ftrs,
@@ -549,6 +617,7 @@ def main():
         device
     )
 
+    # BCEWithLogitsLoss works because an image may have multiple labels.
     criterion = nn.BCEWithLogitsLoss(
         pos_weight=pos_weight
     )
@@ -557,6 +626,7 @@ def main():
         lr=0.001,
         momentum=0.9
     )
+    # Reduce the learning rate every seven epochs.
     exp_lr_scheduler = lr_scheduler.StepLR(
         optimizer_ft,
         step_size=7,
