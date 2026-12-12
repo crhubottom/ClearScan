@@ -5,9 +5,9 @@ import torch.nn as nn
 from PIL import Image
 from torchvision import models, transforms
 
+#this file is used to test the model once training is complete
 
-# Update these paths
-MODEL_PATH = Path("models/best_resnet18_nih.pt")
+MODEL_PATH = Path("../Final_Models/best_resnet18_nih.pt")
 IMAGE_PATH = Path("test_xray.jpg")
 
 CLASS_NAMES = [
