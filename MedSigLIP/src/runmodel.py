@@ -1,20 +1,18 @@
 from __future__ import annotations
 
-
-from . import dataprocessing
 from .dataset import (
     NIH_LABEL_NAMES,
     load_parquet_dataset,
     split_training_data,
 )
-from . import feedback
+
 import numpy as np
 import torch
 import argparse
 import json
 
 from pathlib import Path 
-from transformers import AutoProcessor, AutoModel 
+from transformers import AutoModel 
 from typing import Literal 
 from sklearn.metrics import average_precision_score, f1_score, roc_auc_score
 from torch import nn
@@ -29,14 +27,11 @@ MedSigLIP vision encoder and adds a 14-label NIH classification head.
 
 Example:
 
-    python -m src.model --data-dir data \
-        --model-path models/medsiglip-448 \
-        --mode global --epochs 3
+    python3 -m src.model --data-dir data --model-path-models/medsiglip-448  --mode global or tiles or global_plus_overlay --epochs 3 --learning-rate 0.0001 --fine-tune
 
-Start with ``--mode global`` and ``--freeze-encoder``. Use the tile mode only
-after the one-view version works.
+
 """
-device = "cuda" if torch.cuda.is_available() else "cpu" 
+
 from .dataprocessing import ManualMedSigLIPPreprocessor, collate_images
 from .dataset import (
     ChestXrayDataset,
@@ -46,7 +41,8 @@ from .dataset import (
     split_training_data,
 )
 
-
+#this is really just for me , I had Chat write this func. I wanted to see if there was a way 
+#for me to test Apple Silicon GPUs using Apple's Metal Performance Shaders framework. 
 def choose_device() -> torch.device:
     if torch.cuda.is_available():
         return torch.device("cuda")
@@ -59,7 +55,7 @@ def choose_device() -> torch.device:
 def compute_pos_weight(train_data):
     """Calculate one positive-class weight for each NIH finding."""
 
-    num_labels = 14
+    num_labels = len(NIH_LABEL_NAMES)
     positive_counts = torch.zeros(num_labels)
 
     for row in train_data:
@@ -96,6 +92,8 @@ class MedSigLIPClassifier(nn.Module):
         )
         self.aggregation = aggregation
         self.max_views = max_views
+        #self.freeze encoder = freeze_encoder i want to freeze the encoder so that it doesn't get updated during training.
+        self.freeze_encoder = freeze_encoder
 
         hidden_size = self.encoder.config.vision_config.hidden_size
         self.classifier = nn.Linear(hidden_size, num_labels)
@@ -116,14 +114,20 @@ class MedSigLIPClassifier(nn.Module):
                 parameter.requires_grad = False
 
     def encode_views(self, pixel_values: torch.Tensor) -> torch.Tensor:
-        """Return [batch, views, hidden_size] image embeddings."""
+        """
+        
+        """
 
         if pixel_values.ndim == 4:
             pixel_values = pixel_values.unsqueeze(1)
-
+        
         batch_size, view_count, channels, height, width = pixel_values.shape
+
         if view_count > self.max_views:
-            raise ValueError(f"Received {view_count} views; max_views is {self.max_views}")
+            raise ValueError(
+                f"Received {view_count} views; "
+                f"max_views is {self.max_views}"
+        )
 
         flat_pixels = pixel_values.reshape(
             batch_size * view_count,
@@ -131,8 +135,19 @@ class MedSigLIPClassifier(nn.Module):
             height,
             width,
         )
-        vision_output = self.encoder.vision_model(pixel_values=flat_pixels)
+
+        if self.freeze_encoder:
+            with torch.inference_mode():
+                vision_output = self.encoder.vision_model(
+                pixel_values=flat_pixels
+            )
+        else:
+            vision_output = self.encoder.vision_model(
+            pixel_values=flat_pixels
+        )
+
         embeddings = vision_output.pooler_output
+
         return embeddings.reshape(batch_size, view_count, -1)
 
     def aggregate_embeddings(self, embeddings: torch.Tensor) -> torch.Tensor:
@@ -364,10 +379,10 @@ def main() -> None:
         )
         
         score = (
-        validation_metrics["macro_auroc"]
-        if validation_metrics["macro_auroc"] is not None
-        else -validation_metrics["loss"]
-    )
+            validation_metrics["macro_auroc"]
+            if validation_metrics["macro_auroc"] is not None
+            else -validation_metrics["loss"]
+        )
 
         print(
         f"Epoch {epoch}: "
