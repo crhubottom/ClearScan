@@ -1,0 +1,14 @@
+# Core tensor and model libraries
+torch
+torchvision
+transformers
+safetensors
+
+# Loading Parquet datasets and image data
+datasets
+pyarrow
+Pillow
+
+# Numerical processing and evaluation metrics
+numpy
+scikit-learn
