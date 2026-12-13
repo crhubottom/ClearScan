@@ -33,16 +33,12 @@ Example:
 """
 
 from .dataprocessing import ManualMedSigLIPPreprocessor, collate_images
-from .dataset import (
-    ChestXrayDataset,
-    IMAGE_COLUMN,
-    LABEL_COLUMN,
-    load_parquet_dataset,
-    split_training_data,
-)
+from .dataset import ChestXrayDataset,load_parquet_dataset, split_training_data
+
 
 #this is really just for me , I had Chat write this func. I wanted to see if there was a way 
 #for me to test Apple Silicon GPUs using Apple's Metal Performance Shaders framework. 
+
 def choose_device() -> torch.device:
     if torch.cuda.is_available():
         return torch.device("cuda")
@@ -74,7 +70,7 @@ def compute_pos_weight(train_data):
     return pos_weight
 
 class MedSigLIPClassifier(nn.Module):
-    """MedSigLIP vision encoder with optional learned attention/MIL pooling."""
+
 
     def __init__(
         self,
@@ -137,10 +133,11 @@ class MedSigLIPClassifier(nn.Module):
         )
 
         if self.freeze_encoder:
-            with torch.inference_mode():
+            with torch.no_grad():
                 vision_output = self.encoder.vision_model(
                 pixel_values=flat_pixels
             )
+        
         else:
             vision_output = self.encoder.vision_model(
             pixel_values=flat_pixels
@@ -161,24 +158,22 @@ class MedSigLIPClassifier(nn.Module):
 
         if self.aggregation == "mean":
             return embeddings.mean(dim=1)
-
-        # Global view is index 0; local tiles are indexes 1 onward.
-        if view_count == 1:
-            return embeddings[:, 0, :]
-        return torch.cat(
-            [embeddings[:, 0, :], embeddings[:, 1:, :].max(dim=1).values],
-            dim=1,
-        )[:, : embeddings.shape[-1]]
-
+        
+    
+         
     def forward(self, pixel_values: torch.Tensor) -> torch.Tensor:
         embeddings = self.encode_views(pixel_values)
 
-        if self.aggregation == "global_plus_max" and embeddings.shape[1] > 1:
-            # Apply the classifier to each view, then combine logits.
+        if self.aggregation == "global_plus_max":
             view_logits = self.classifier(embeddings)
+
+            if embeddings.shape[1] == 1:
+                return view_logits[:, 0, :]
+
             global_logits = view_logits[:, 0, :]
             local_logits = view_logits[:, 1:, :]
-            return 0.5 * global_logits + 0.5 * local_logits.max(dim=1).values
+
+            return (0.5 * global_logits+ 0.5 * local_logits.max(dim=1).values)
 
         pooled = self.aggregate_embeddings(embeddings)
         return self.classifier(pooled)
@@ -195,13 +190,9 @@ def multilabel_loss(
     )
 
 
-def run_epoch(
-    model: nn.Module,
-    loader: DataLoader,
-    device: torch.device,
-    optimizer: None,
-    pos_weight: None,
-) -> tuple[float, np.ndarray, np.ndarray]:
+def run_epoch(model: nn.Module,loader: DataLoader,device: torch.device, optimizer: torch.optim.Optimizer | None = None, pos_weight: torch.Tensor | None = None) -> tuple[float, np.ndarray, np.ndarray]:
+    
+    
     training = optimizer is not None
     model.train(training)
     total_loss = 0.0
@@ -232,14 +223,50 @@ def run_epoch(
     labels = np.concatenate(all_labels, axis=0)
     return total_loss / len(loader.dataset), probabilities, labels
 
-def calculate_metrics(
-    probabilities: np.ndarray,
-    labels: np.ndarray,
-    threshold: float = 0.5,
-) -> dict:
+def find_best_thresholds(probabilities: np.ndarray,labels: np.ndarray,) -> np.ndarray:
+    """Find one F1-maximizing threshold per disease using validation data."""
+
+    candidate_thresholds = np.arange(0.05, 0.96, 0.05)
+    best_thresholds = np.full(labels.shape[1], 0.5)
+
+    for class_index in range(labels.shape[1]):
+        class_labels = labels[:, class_index]
+
+        # Cannot tune a threshold if validation has only one class value.
+        if len(np.unique(class_labels)) < 2:
+            continue
+
+        best_f1 = -1.0
+
+        for threshold in candidate_thresholds:
+            predictions = (
+                probabilities[:, class_index] >= threshold
+            ).astype(int)
+
+            current_f1 = f1_score(
+                class_labels,
+                predictions,
+                zero_division=0,
+            )
+
+            if current_f1 > best_f1:
+                best_f1 = current_f1
+                best_thresholds[class_index] = threshold
+
+    return best_thresholds
+
+
+
+
+def calculate_metrics(probabilities: np.ndarray,labels: np.ndarray,threshold: float | np.ndarray = 0.5,) -> dict:
     """Calculate robust multi-label metrics even if a class lacks positives."""
 
-    predictions = (probabilities >= threshold).astype(int)
+    if np.isscalar(threshold):
+        thresholds = np.full(probabilities.shape[1], float(threshold))
+    else:
+        thresholds = np.asarray(threshold)
+
+    predictions = (probabilities >= thresholds.reshape(1, -1)).astype(int)
     aucs = []
     average_precisions = []
 
@@ -320,9 +347,9 @@ def main() -> None:
 
 # /i have to limit the amount of images scanned for practicality, other training takes too long.  
     # Temporary development limits
-    train_limit = 3500
-    validation_limit = 700
-    test_limit = 700
+    train_limit = 3000
+    validation_limit = 300
+    test_limit = 300
 
     
 
@@ -343,11 +370,13 @@ def main() -> None:
     .shuffle(seed=44)
     .select(range(min(test_limit, len(data["test"]))))
 )   
-
-    pos_weight = compute_pos_weight(data["train"]).to(device)
     
+    print("Computing class weights...")
+    pos_weight = compute_pos_weight(data["train"]).to(device)
     train_loader, validation_loader, test_loader = build_loaders(args, data)
-
+    
+    
+    print("Loading MedSigLIP...")
     model = MedSigLIPClassifier(
         model_path=args.model_path,
         freeze_encoder=not args.fine_tune,
@@ -360,9 +389,9 @@ def main() -> None:
    
 
     best_score = -float("inf")
-    best_metrics = None
     Path(args.output).parent.mkdir(parents=True, exist_ok=True)
-
+    
+    print("Starting training...")
     for epoch in range(1, args.epochs + 1):
         train_loss, _, _ = run_epoch(
             model,
@@ -393,25 +422,69 @@ def main() -> None:
 
         if score > best_score:
             best_score = score
-            best_metrics = validation_metrics
             torch.save(model.state_dict(), args.output)
 
-    model.load_state_dict(torch.load(args.output, map_location=device))
-    test_metrics = evaluate_model(model, test_loader, device)
-    print("Best validation metrics:", best_metrics)
+    model.load_state_dict(
+        torch.load(args.output, map_location=device)
+    )
+
+# Get validation predictions from the best checkpoint
+    validation_loss, validation_probabilities, validation_labels = run_epoch(
+        model,
+        validation_loader,
+        device,
+        optimizer=None,
+    )
+
+# Tune one threshold per disease using validation data only
+    thresholds = find_best_thresholds(
+            validation_probabilities,
+            validation_labels,
+        )
+
+# Calculate validation metrics using the tuned thresholds
+    validation_metrics = calculate_metrics(
+        validation_probabilities,
+        validation_labels,
+        threshold=thresholds,
+    )
+    validation_metrics["loss"] = float(validation_loss)
+
+# Evaluate the untouched test set using the validation thresholds
+    test_loss, test_probabilities, test_labels = run_epoch(
+        model,
+        test_loader,
+        device,
+        optimizer=None,
+    )
+
+    test_metrics = calculate_metrics(
+        test_probabilities,
+        test_labels,
+        threshold=thresholds,
+    )
+    test_metrics["loss"] = float(test_loss)
+
+    print("Validation metrics with tuned thresholds:", validation_metrics)
     print("Final test metrics:", test_metrics)
 
     results_path = Path(args.output).with_suffix(".metrics.json")
-    results_path.write_text(json.dumps({
-        "validation": best_metrics,
-        "test": test_metrics,
-        "device": str(device),
-        "mode": args.mode,
-        "aggregation": args.aggregation,
-        "fine_tuned": args.fine_tune,
-    }, indent=2))
-    print(f"Saved metrics to {results_path}")
+    results_path.write_text(
+        json.dumps(
+            {
+                "validation": validation_metrics,
+                "test": test_metrics,
+                "thresholds": thresholds.tolist(),
+                "device": str(device),
+                "mode": args.mode,
+                "aggregation": args.aggregation,
+                "fine_tuned": args.fine_tune,
+            },
+            indent=2,
+    )
+)
 
+    print(f"Saved metrics to {results_path}")
 
 if __name__ == "__main__":
     main()
