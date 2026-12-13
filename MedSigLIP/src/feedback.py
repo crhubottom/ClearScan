@@ -1,26 +1,21 @@
 """Convert multi-label model probabilities into layered text feedback.
 
 This is deterministic template-based feedback. It does not claim that the
-model generated a medical explanation or a diagnosis.
+model generated a medical explanation or a diagnosis. There are fix ranges for feedback of 
+possible diagnosis but does not replace a doctor. Later I can write it to where each label has it's own
+treshold but for now : high_threshold: float = 0.70, possible_threshold: float = 0.40 determines findings. 
 """
 
 from __future__ import annotations
-
 from typing import Sequence
-
-
-DEFAULT_LABEL_NAMES = [
-    "Atelectasis", "Cardiomegaly", "Effusion", "Infiltration",
-    "Mass", "Nodule", "Pneumonia", "Pneumothorax", "Consolidation",
-    "Edema", "Emphysema", "Fibrosis", "Pleural thickening", "Hernia",
-]
+from .dataset import NIH_LABEL_NAMES
 
 
 def layered_feedback(
     probabilities: Sequence[float],
-    label_names: Sequence[str] = DEFAULT_LABEL_NAMES,
-    high_threshold: float = 0.70,
-    possible_threshold: float = 0.40,
+    label_names: Sequence[str] = NIH_LABEL_NAMES,
+    high_probabilty_of_adnormality: float = 0.70,
+    possible_probabilty_of_adnormality: float = 0.40,
 ) -> str:
     """Return high-level, possible-finding, and caution layers."""
 
@@ -33,11 +28,11 @@ def layered_feedback(
         reverse=True,
     )
 
-    high = [(name, float(score)) for name, score in findings if score >= high_threshold]
+    high = [(name, float(score)) for name, score in findings if score >= high_probabilty_of_adnormality]
     possible = [
         (name, float(score))
         for name, score in findings
-        if possible_threshold <= score < high_threshold
+        if possible_probabilty_of_adnormality <= score < high_probabilty_of_adnormality
     ]
 
     lines = ["MODEL CLASSIFICATION FEEDBACK", ""]
@@ -66,3 +61,4 @@ def layered_feedback(
     ])
 
     return "\n".join(lines)
+
