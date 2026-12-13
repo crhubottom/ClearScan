@@ -323,6 +323,7 @@ def build_loaders(args, data):
     )
 
 
+
 def main() -> None:
    
    #from the command line, we can pass arguements , look below for them 
@@ -347,9 +348,9 @@ def main() -> None:
 
 # /i have to limit the amount of images scanned for practicality, other training takes too long.  
     # Temporary development limits
-    train_limit = 3000
-    validation_limit = 300
-    test_limit = 300
+    train_limit = 500000
+    validation_limit = 5000
+    #test_limit = 300 for training purposes
 
     
 
@@ -365,11 +366,11 @@ def main() -> None:
     .select(range(min(validation_limit, len(data["validation"]))))
 )
 
-    data["test"] = (
-    data["test"]
-    .shuffle(seed=44)
-    .select(range(min(test_limit, len(data["test"]))))
-)   
+ #   data["test"] = (                                       Uncomment this and above teest limit to run in a pratical sense
+ #   data["test"]                                           the model shows improve with larger images imput files , but in the scope
+ #   .shuffle(seed=44)                                      of a school project it takes too long.
+ #   .select(range(min(test_limit, len(data["test"]))))
+ #)   
     
     print("Computing class weights...")
     pos_weight = compute_pos_weight(data["train"]).to(device)
