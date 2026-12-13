@@ -1,6 +1,5 @@
 from __future__ import annotations 
 
-from email.mime import image
 import io 
 import torch
 
@@ -8,17 +7,16 @@ from pathlib import Path
 from PIL import Image 
 from typing import Dict, Sequence, Optional, Any
 from datasets import Dataset, DatasetDict, load_dataset
-
 from torch.utils.data import Dataset as TorchDataset
 
 
 """
 Load images from parquet files 
 """
-
 IMAGE_COLUMN = "image"
 LABEL_COLUMN = "labels"
 
+#Labels include in the NIH Chest dataset. There are 14 total labels. 
 NIH_LABEL_NAMES = [
     "Atelectasis", "Cardiomegaly", "Effusion", "Infiltration",
     "Mass", "Nodule", "Pneumonia", "Pneumothorax", "Consolidation",
@@ -26,7 +24,7 @@ NIH_LABEL_NAMES = [
 ]
 
 def make_multihot_labels(label_names):
-    """Convert finding names into a 14-element multi-label vector."""
+    #Convert finding names into a 14-element multi-label vector.
     if isinstance(label_names, str):
         label_names = [label_names]
 
@@ -103,7 +101,7 @@ def split_training_data(
 
     train_data = data["train"]
     if patient_column in train_data.column_names:
-        patient_ids = list(set(train_data[patient_column]))
+        patient_ids = sorted(set(train_data[patient_column]))
         generator = torch.Generator().manual_seed(seed)
         order = torch.randperm(len(patient_ids), generator=generator).tolist()
         validation_ids = set(
@@ -185,7 +183,10 @@ class ChestXrayDataset(TorchDataset):
             labels = torch.tensor(
             row[self.label_column],
             dtype=torch.float32,
-        )
+        ).flatten()
+
+        if labels.numel() != len(NIH_LABEL_NAMES):
+            raise ValueError("The labels of NIH database is predetermine at 14 labels.")
 
         if self.transform is not None:
             image = self.transform(image)
@@ -195,6 +196,3 @@ class ChestXrayDataset(TorchDataset):
         "labels": labels,
         "index": index,
     }
-    
-
-    
