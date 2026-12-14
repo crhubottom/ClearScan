@@ -1,270 +1,448 @@
+Read skill `python-fact-grounded-coding`
+Completed with input: {"skill":"python-fact-grounded-coding"}
+
+Read 
+Completed with input: {
+  "path": "/Users/tuetran/Documents/San Diego State University/SDSU_Courses/FALL26_Classes/SDSUFA26_CS549_CS450/CS450 Group Project/ClearScan/README.md"
+}
+
+Read 
+Completed with input: {
+  "path": "/Users/tuetran/Documents/San Diego State University/SDSU_Courses/FALL26_Classes/SDSUFA26_CS549_CS450/CS450 Group Project/ClearScan/requirements.txt"
+}
+
+Read 
+Completed with input: {
+  "path": "/Users/tuetran/Documents/San Diego State University/SDSU_Courses/FALL26_Classes/SDSUFA26_CS549_CS450/CS450 Group Project/ClearScan/MedSigLIP/README.md"
+}
+
+Read 
+Completed with input: {
+  "path": "/Users/tuetran/Documents/San Diego State University/SDSU_Courses/FALL26_Classes/SDSUFA26_CS549_CS450/CS450 Group Project/ClearScan/MedSigLIP/requirements.txt"
+}
+
+Read 
+Completed with input: {
+  "path": "/Users/tuetran/Documents/San Diego State University/SDSU_Courses/FALL26_Classes/SDSUFA26_CS549_CS450/CS450 Group Project/ClearScan/MedSigLIP/src/classification.py"
+}
+
+Read 
+Completed with input: {
+  "path": "/Users/tuetran/Documents/San Diego State University/SDSU_Courses/FALL26_Classes/SDSUFA26_CS549_CS450/CS450 Group Project/ClearScan/MedSigLIP/src/runmodel.py"
+}
+
+Read 
+Completed with input: {
+  "path": "/Users/tuetran/Documents/San Diego State University/SDSU_Courses/FALL26_Classes/SDSUFA26_CS549_CS450/CS450 Group Project/ClearScan/ResNet/train.py"
+}
+
+Read 
+Completed with input: {
+  "path": "/Users/tuetran/Documents/San Diego State University/SDSU_Courses/FALL26_Classes/SDSUFA26_CS549_CS450/CS450 Group Project/ClearScan/ResNet/tester.py"
+}
+
+I’m auditing the implemented components and data assumptions so the README distinguishes working code from placeholders and reports honest reproducibility constraints.
+
+Read 
+Completed with input: {
+  "path": "/Users/tuetran/Documents/San Diego State University/SDSU_Courses/FALL26_Classes/SDSUFA26_CS549_CS450/CS450 Group Project/ClearScan/MedSigLIP/src/dataset.py"
+}
+
+Read 
+Completed with input: {
+  "path": "/Users/tuetran/Documents/San Diego State University/SDSU_Courses/FALL26_Classes/SDSUFA26_CS549_CS450/CS450 Group Project/ClearScan/MedSigLIP/src/dataprocessing.py"
+}
+
+Read 
+Completed with input: {
+  "path": "/Users/tuetran/Documents/San Diego State University/SDSU_Courses/FALL26_Classes/SDSUFA26_CS549_CS450/CS450 Group Project/ClearScan/MedSigLIP/src/feedback.py"
+}
+
+Find files matching `**/*`
+
+Find files matching `**/*`
+
+Find files matching `**/*`
+
+Find files matching `*`
+
+Search for `(accuracy|auc|AUROC|precision|recall|f1|checkpoint|model|TODO|placeholder)`
+
+Read 
+Completed with input: {
+  "path": "/Users/tuetran/Documents/San Diego State University/SDSU_Courses/FALL26_Classes/SDSUFA26_CS549_CS450/CS450 Group Project/ClearScan/.gitignore"
+}
+
+Read 
+Completed with input: {
+  "path": "/Users/tuetran/Documents/San Diego State University/SDSU_Courses/FALL26_Classes/SDSUFA26_CS549_CS450/CS450 Group Project/ClearScan/MedSigLIP/model_files/README.md"
+}
+
+Read , lines 1 to 12
+Completed with input: {
+  "path": "/Users/tuetran/Documents/San Diego State University/SDSU_Courses/FALL26_Classes/SDSUFA26_CS549_CS450/CS450 Group Project/ClearScan/datasets/chest-xray-17-diseases/xray_chest.csv",
+  "view_range": [
+    1,
+    12
+  ]
+}
+
+Read 
+Completed with input: {
+  "path": "/Users/tuetran/Documents/San Diego State University/SDSU_Courses/FALL26_Classes/SDSUFA26_CS549_CS450/CS450 Group Project/ClearScan/MedSigLIP/data/test.txt"
+}
+
+Read 
+Completed with input: {
+  "path": "/Users/tuetran/Documents/San Diego State University/SDSU_Courses/FALL26_Classes/SDSUFA26_CS549_CS450/CS450 Group Project/ClearScan/MedSigLIP/model_files/test.txt"
+}
+
+Search for `(model.safetensors|weights|download|placeholder|todo|missing|size)`
+
+I assessed the repository, but this session is read-only, so I did not overwrite `ClearScan/README.md`.
+
 # ClearScan
 
-## Chest X-Ray Abnormality Classification and Patient-Centered Reporting
+ClearScan is a research prototype for supervised, multi-label chest X-ray classification. It currently contains:
 
-ClearScan is a research-oriented healthcare AI project that explores how chest X-ray abnormality classification can be paired with patient-centered explanations. The project focuses on supporting radiology workflows while translating model findings into clearer, plain-language information for non-expert audiences.
+- A ResNet-18 NIH ChestXray14 baseline
+- A MedSigLIP supervised-classification experiment
+- EDA notebooks
+- A small, separate 17-class chest-X-ray dataset
+- A trained ResNet-18 checkpoint
 
-> **Research prototype disclaimer:** ClearScan is being developed for an academic course project and is not a medical device, diagnostic system, or substitute for a qualified radiologist or physician. Model outputs are experimental and must not be used to make medical decisions.
+> **Safety notice:** ClearScan is an academic research project, not a medical device or clinical diagnostic system. Its outputs must not be used for diagnosis, treatment, or patient-management decisions.
 
-## Domain
+## Repository Status
 
-- **Industry:** Healthcare
-- **Sub-domain:** Radiology and medical imaging AI
-- **Primary imaging task:** Chest X-ray abnormality classification
-- **Human-centered focus:** Patient-centered communication of radiology findings
-
-## Problem Statement
-
-Radiology involves interpreting medical images to help diagnose and manage disease. In high-volume clinical environments, errors can occur during image acquisition, technical processing, interpretation, and communication. One important interpretation challenge is a perceptual miss: failing to notice an abnormality that is present in an image.
-
-At the same time, radiology reports are commonly written for clinical professionals. Technical terminology can be difficult for patients to understand, which may contribute to confusion, anxiety, and difficulty understanding what the report means or what questions to ask their care team.
-
-ClearScan investigates whether an AI-assisted workflow can address two connected challenges:
-
-1. Supporting abnormality classification in chest X-ray images.
-2. Producing clearer, patient-centered explanations of model findings without replacing professional interpretation.
-
-## Customer Pain Points
-
-### Radiologists
-
-- Fatigue and high reading volume
-- Potential perceptual misses and overlooked findings
-- Need for reliable decision-support information
-- Medico-legal risk associated with diagnostic decisions
-
-### Hospitals and clinics
-
-- Cost of diagnostic errors
-- Delayed treatment caused by missed or uncertain findings
-- Additional imaging and follow-up procedures
-- Need for safe, auditable, and clinically responsible AI systems
-
-### Patients
-
-- Difficulty understanding radiology terminology
-- Confusion about what an imaging finding means
-- Anxiety caused by unclear or overly technical reports
-- Limited ability to connect findings with questions for a clinician
-
-## Project Goal
-
-The goal of ClearScan is to design and evaluate a prototype pipeline that:
-
-1. Processes chest X-ray images.
-2. Classifies selected abnormalities using deep learning.
-3. Compares alternative model architectures.
-4. Checks model outputs for unsupported or inconsistent findings.
-5. Converts selected findings into plain-language explanations.
-6. Evaluates both predictive performance and communication quality.
-
-The system is intended to support research into medical image classification and human-centered healthcare technology. It is not intended to autonomously diagnose patients.
-
-## Project Scope
-
-### In scope
-
-- Chest X-ray images
-- Selected thoracic abnormalities supported by the chosen dataset
-- Convolutional neural network baselines, such as ResNet or EfficientNet
-- A selected vision transformer or vision-language model for comparison
-- Model evaluation using classification metrics
-- Error analysis and examination of false positives and false negatives
-- Patient-centered explanation prototypes
-- Safety-oriented checks for unsupported findings
-- Documentation of limitations, bias, and possible clinical risks
-
-### Out of scope
-
-- Autonomous diagnosis or treatment recommendations
-- Direct clinical deployment
-- Replacing radiologists or physicians
-- Use with real patient care decisions
-- Broad CT and MRI classification in the first project iteration
-- Medical advice generated without professional review
-
-## Proposed System Workflow
-
-```mermaid
-flowchart LR
-    A[Chest X-ray] --> B[Preprocessing]
-    B --> C[Abnormality classifier]
-    C --> D[Prediction and confidence]
-    D --> E[Safety and evidence check]
-    E --> F[Patient-centered explanation]
-```
-
-The research workflow separates image classification from explanation generation. This allows the team to evaluate whether the explanation accurately reflects the model output instead of treating fluent language as evidence of clinical correctness.
-
-## Research Questions
-
-1. How does a CNN baseline compare with a selected transformer-based or vision-language model for chest X-ray abnormality classification?
-2. Which evaluation metrics best describe model performance under class imbalance?
-3. How often do model-generated findings lack sufficient support from the input image or classifier output?
-4. Does adding patient-centered language improve clarity without changing the meaning of the predicted finding?
-5. What trade-offs occur between predictive performance, interpretability, and communication quality?
-6. How do dataset imbalance, label uncertainty, and demographic representation affect the reliability of the results?
-
-## Research Gap and Proposed Approach
-
-| Research gap | Proposed approach | Why it fits |
-|---|---|---|
-| Newer vision-language models may not consistently outperform established CNNs on medical images. | Compare a CNN baseline, such as EfficientNet or ResNet, with a selected transformer-based or vision-language model. | The comparison tests whether model novelty produces a meaningful improvement instead of assuming that a newer architecture is better. |
-| Medical AI systems can produce unsupported or hallucinated findings. | Add an evidence and counter-evidence verification step that checks generated findings against classifier outputs and image-grounded evidence. | This directly addresses reliability and safety rather than evaluating language fluency alone. |
-| Patients may not understand technical radiology reports. | Generate a plain-language explanation from the validated finding and evaluate its clarity and semantic consistency. | This connects model development with the patient-centered communication problem. |
-| The value of additional text or patient context may be unclear. | Compare an image-only condition with an image-plus-text condition when appropriate and ethically justified. | This tests whether additional context improves usefulness or introduces bias and unsupported assumptions. |
-| Dataset labels, preprocessing, and optimization choices vary across studies. | Document preprocessing, harmonize the experimental pipeline, and compare models using the same evaluation protocol. | Consistent procedures make model comparisons more reproducible and interpretable. |
-
-## Candidate Data Sources
-
-The team will confirm the final dataset after reviewing licensing, label quality, class distribution, and computational feasibility. Candidate sources may include:
-
-- NIH ChestX-ray14
-- CheXpert
-
-Before training, the team will document:
-
-- Image and label availability
-- Abnormality categories
-- Missing and uncertain labels
-- Class imbalance
-- Patient-level train, validation, and test separation
-- Potential data leakage
-- Dataset licensing and responsible-use requirements
-
-## Model Development Plan
-
-### Baseline model
-
-The initial model will use transfer learning with a CNN architecture such as:
-
-- ResNet
-- EfficientNet
-
-The baseline establishes a reproducible reference point for later comparisons.
-
-### Comparison model
-
-The team will evaluate a selected transformer-based or vision-language model if its computational requirements, available weights, and licensing are appropriate for the project.
-
-### Explanation layer
-
-The explanation layer will not be treated as an independent diagnostic authority. It will receive validated model findings and produce a constrained explanation that:
-
-- Uses plain language
-- Preserves uncertainty
-- Avoids definitive diagnosis claims
-- Does not invent findings absent from the model output or evidence
-- Encourages discussion with a qualified healthcare professional
-
-## Evaluation Plan
-
-### Classification metrics
-
-Because medical datasets can be imbalanced, accuracy will not be used as the only measure.
-
-| Metric | Purpose |
+| Component | Status |
 |---|---|
-| Accuracy | Overall proportion of correct predictions; most informative when class distributions and error costs are reasonably balanced |
-| Precision | Measures how many predicted positives are correct; useful when false positives are costly |
-| Recall / sensitivity | Measures how many actual positives are detected; important when missed abnormalities are costly |
-| Specificity | Measures how many actual negatives are correctly identified |
-| F1 score | Balances precision and recall |
-| AUROC or AUPRC | Evaluates ranking performance across thresholds; AUPRC can be especially informative for rare positive classes |
-| Confusion matrix | Shows the types and counts of classification errors |
+| ResNet-18 training | Implemented |
+| Trained ResNet-18 checkpoint | Available in `Final_Models/` |
+| ResNet-18 inference | Implemented with known reproducibility requirements |
+| MedSigLIP training | Implemented |
+| MedSigLIP inference | Implemented |
+| MedSigLIP encoder weights | Not included; must be downloaded |
+| MedSigLIP data shards | Not included |
+| Patient-centered feedback | Template-based, not LLM-generated |
+| Tests and CI | Not present |
+| Clinical validation | Not performed |
+| License | Not specified |
 
-Evaluation should be reported per abnormality when possible, along with macro- or weighted-average results and confidence intervals or repeated-run variation when feasible.
-
-### Explanation and safety evaluation
-
-The patient-centered report prototype will be evaluated for:
-
-- Clarity for a non-expert reader
-- Consistency with the classifier output
-- Preservation of uncertainty
-- Unsupported claims or hallucinations
-- Omission of important qualifiers
-- Appropriate referral to professional interpretation
-- Readability and accessibility
-
-Model performance and explanation quality will be reported separately. A readable explanation is not necessarily a correct explanation.
-
-## Milestones and Deliverables
-
-| Phase | Timeline | Milestones | Deliverables |
-|---|---|---|---|
-| 1. Scope and proposal | September–October | Select the chest X-ray task, define users and pain points, identify candidate datasets and models, assign roles | Two-page proposal, team workflow, communication plan |
-| 2. Literature review and research gap | October–mid-October | Review chest X-ray classification and patient-centered radiology research; synthesize findings; define research questions | Literature summaries, research-gap statement, finalized research questions |
-| 3. Data and feasibility | Mid-October–late October | Acquire and inspect the dataset; perform exploratory analysis; examine labels, imbalance, leakage, and preprocessing feasibility; establish a baseline | Dataset documentation, exploratory analysis, feasibility report, initial baseline |
-| 4. Model development and evaluation | Late October–late November | Train or adapt models; run controlled experiments; compare architectures; analyze errors; prototype the explanation layer | Trained model checkpoints, evaluation results, experiment log, explanation prototype |
-| 5. Integration and final research output | Late November–December | Integrate the classifier and reporting pipeline; analyze limitations; synthesize findings; prepare the final presentation and paper | End-to-end prototype, final report, presentation, reproducibility materials, possible publication-ready extension |
-
-## Reproducibility and Responsible AI Practices
-
-The project will maintain:
-
-- Version-controlled code and documentation
-- Fixed or recorded random seeds where practical
-- Clearly separated training, validation, and test data
-- Experiment logs and configuration files
-- Dataset and model provenance
-- Reported preprocessing decisions
-- Error analysis by class and relevant subgroup when metadata is available and appropriate
-- Explicit documentation of limitations and failure cases
-
-The team will avoid presenting experimental outputs as medical advice. Any patient-facing example will be labeled as a research prototype and will direct users to qualified healthcare professionals for interpretation.
-
-## Suggested Repository Structure
+## Project Layout
 
 ```text
 ClearScan/
-├── README.md
-├── data/
-│   ├── raw/              # Not committed; follow dataset terms
-│   └── processed/        # Not committed unless permitted
-├── notebooks/
-│   ├── exploratory_analysis.ipynb
-│   └── baseline_experiments.ipynb
-├── src/
-│   ├── data/             # Loading and preprocessing
-│   ├── models/           # CNN and comparison models
-│   ├── evaluation/       # Metrics and error analysis
-│   └── explanations/     # Patient-centered reporting prototype
-├── configs/              # Experiment settings
-├── reports/              # Figures, tables, and written reports
+├── EDA/
+│   └── nih-chest-xrays-EDA.ipynb
+├── Final_Models/
+│   └── best_resnet18_nih.pt
+├── MedSigLIP/
+│   ├── data/
+│   ├── model_files/
+│   ├── src/
+│   ├── requirements.txt
+│   └── README.md
+├── ResNet/
+│   ├── ResNetCNN.ipynb
+│   ├── train.py
+│   └── tester.py
+├── datasets/
+│   └── chest-xray-17-diseases/
 ├── requirements.txt
-└── .gitignore
+├── .gitignore
+└── README.md
 ```
 
-## Team Workflow
+## Implemented Experiments
 
-The project should use small, reviewable contributions:
+### 1. ResNet-18
 
-1. Create an issue for each task.
-2. Use a separate branch for implementation.
-3. Record dataset, preprocessing, model, and evaluation decisions.
-4. Open a pull request with results and limitations.
-5. Review code and experimental claims before merging.
-6. Keep the README and experiment log synchronized with project changes.
+`ResNet/train.py` performs:
 
-## Expected Contributions
+- NIH ChestXray14 multi-label classification
+- Patient-level train/validation/test splitting
+- BCE loss with positive-class weights
+- Transfer learning with pretrained ResNet-18
+- Validation-based checkpoint selection using macro-F1
+- Fixed 0.5 classification threshold
+- Random augmentation and ImageNet normalization
 
-By the end of the project, the team expects to deliver:
+The script expects the NIH data under `datasets/fullNIH/` with:
 
-- A documented chest X-ray classification pipeline
-- At least one reproducible baseline model
-- A comparison of selected model approaches
-- Class-aware evaluation and error analysis
-- A constrained patient-centered explanation prototype
-- A discussion of hallucination, bias, uncertainty, and safety risks
-- A final research report connecting technical results with human-centered healthcare needs
+- `Data_Entry_2017.csv`
+- `images_001/` through `images_012/`, or all images recursively beneath `datasets/fullNIH/`
 
-## Status
+The existing checkpoint is `Final_Models/best_resnet18_nih.pt`.
 
-**Current stage:** Project scoping and literature review
+### 2. MedSigLIP
 
-The final dataset, abnormality labels, comparison model, and explanation-evaluation protocol will be confirmed during the data-feasibility phase.
+`MedSigLIP/src/runmodel.py` uses Google MedSigLIP-448 as a frozen or fine-tuned vision encoder with:
 
-## License and Data Use
+- A 14-output supervised classification head
+- Three image-view modes
+- Attention, mean, or global-plus-max aggregation
+- Weighted binary cross-entropy
+- Patient-level validation splitting when `patient_id` is available
+- Validation-tuned per-class thresholds
+- Macro-AUROC, macro-PR-AUC, macro-F1, micro-F1, and loss
 
-The project code license and dataset-specific terms will be documented after the team confirms the selected data sources and model components. Dataset files should not be committed to the repository unless their terms explicitly permit redistribution.
+Supported NIH findings are:
+
+```text
+Atelectasis, Cardiomegaly, Effusion, Infiltration, Mass, Nodule,
+Pneumonia, Pneumothorax, Consolidation, Edema, Emphysema, Fibrosis,
+Pleural_Thickening, Hernia
+```
+
+## Environment
+
+Python 3.10 or newer is recommended.
+
+Create separate environments for the two implementations.
+
+### MedSigLIP environment
+
+```bash
+cd "ClearScan/MedSigLIP"
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+```
+
+### ResNet environment
+
+```bash
+cd "ClearScan"
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+```
+
+The root `requirements.txt` is an older mixed dependency list. The MedSigLIP environment should use `MedSigLIP/requirements.txt`.
+
+## Reproducing MedSigLIP Experiments
+
+### 1. Obtain external data
+
+Download the NIH Chest X-Ray Hugging Face Parquet dataset and place all `train-*.parquet` and `test-*.parquet` shards in:
+
+```text
+MedSigLIP/data/
+```
+
+### 2. Obtain MedSigLIP weights
+
+Download [google/medsiglip-448](https://huggingface.co/google/medsiglip-448) and place the model files in:
+
+```text
+MedSigLIP/model_files/
+```
+
+The following encoder weight file is required:
+
+```text
+MedSigLIP/model_files/model.safetensors
+```
+
+The JSON and tokenizer files already present are not sufficient to load encoder weights.
+
+Google's model terms may require authentication and acceptance of license terms.
+
+### 3. Run training
+
+From `ClearScan/MedSigLIP/`:
+
+```bash
+python3 -u -m src.runmodel \
+  --data-dir data \
+  --model-path model_files \
+  --mode global \
+  --aggregation attention \
+  --epochs 3 \
+  --batch-size 1 \
+  --learning-rate 0.0003 \
+  --output checkpoints/global_frozen.pt
+```
+
+Global plus overlapping tiles:
+
+```bash
+python3 -u -m src.runmodel \
+  --data-dir data \
+  --model-path model_files \
+  --mode global_plus_overlay \
+  --aggregation attention \
+  --epochs 3 \
+  --batch-size 1 \
+  --learning-rate 0.0003 \
+  --output checkpoints/global_tiles_frozen.pt
+```
+
+Full encoder fine-tuning:
+
+```bash
+python3 -u -m src.runmodel \
+  --data-dir data \
+  --model-path model_files \
+  --mode global \
+  --aggregation attention \
+  --epochs 1 \
+  --batch-size 1 \
+  --fine-tune \
+  --learning-rate 0.00001 \
+  --output checkpoints/global_finetuned.pt
+```
+
+The code selects a checkpoint using validation macro-AUROC when available. After selecting the checkpoint, it tunes thresholds using validation predictions and reports untouched test results.
+
+Development currently limits training to 500,000 rows and validation to 5,000 rows. For final reporting, remove or revise these limits and use the complete official test set.
+
+### 4. Run single-image classification
+
+```bash
+python3 -u -m src.classification \
+  --image path/to/xray.jpg \
+  --model-path model_files \
+  --checkpoint checkpoints/global_frozen.pt \
+  --mode global \
+  --aggregation attention
+```
+
+The checkpoint's mode and aggregation must match the training run.
+
+## Reproducing the ResNet Experiment
+
+Place the NIH dataset in `ClearScan/datasets/fullNIH/`, then run:
+
+```bash
+cd "ClearScan/ResNet"
+python3 train.py
+```
+
+The script:
+
+- Uses CUDA when available
+- Falls back to CPU
+- Trains for 25 epochs
+- Saves the best validation-F1 checkpoint to `../models/best_resnet18_nih.pt`
+- Produces a checkpoint that should match `../Final_Models/best_resnet18_nih.pt`
+
+The intended training data layout is:
+
+```text
+ClearScan/datasets/fullNIH/
+├── Data_Entry_2017.csv
+├── images_001/
+├── images_002/
+└── images_012/
+```
+
+A CUDA-capable system is recommended because the data size and batch size may make CPU-only training impractical.
+
+## ResNet Inference
+
+The inference script assumes it is run from `ResNet/`:
+
+```bash
+cd "ClearScan/ResNet"
+python3 tester.py
+```
+
+A file named `test_xray.jpg` must exist in `ResNet/`. The script loads:
+
+```text
+../Final_Models/best_resnet18_nih.pt
+```
+
+## Dataset Notes
+
+### NIH ChestXray14
+
+The NIH-derived experiments classify 14 findings and are intended for patient-level evaluation.
+
+Known issues:
+
+- NIH labels may contain noisy or uncertain findings
+- The 14 labels are highly imbalanced
+- “No Finding” is not an NIH finding in the MedSigLIP model
+- Dataset terms govern redistribution and use
+- External data is not included in this repository
+
+### Chest X-Ray 17-Diseases Dataset
+
+`datasets/chest-xray-17-diseases/` contains approximately 97 JPG and 97 DICOM files plus `xray_chest.csv`.
+
+It is not wired into any implemented training pipeline. It has a different set of diagnoses and cannot be treated as an NIH-compatible dataset without additional preprocessing and validation.
+
+## Reproducibility Details
+
+### ResNet-18
+
+- Patient-level split uses `Patient ID`
+- Random seed: 42
+- Batch size: 64
+- Epochs: 25
+- Learning rate: 0.001 SGD with momentum 0.9
+- LR schedule: 10× reduction every seven epochs
+- Threshold: 0.5
+- Checkpoint selection: highest validation macro-F1
+- The test split is created but is not evaluated in `train.py`
+
+### MedSigLIP
+
+- Patient-level split uses `patient_id` when available
+- Training/validation seeds: 42/43
+- Batch size: configurable, default 1
+- Views: 448×448 RGB
+- Tile mode: overlapping 3×3 crops
+- Normalization: mean 0.5, standard deviation 0.5
+- Threshold tuning: validation only
+- MPS, CUDA, and CPU device selection is implemented
+- Apple MPS use is experimental and memory-limited
+
+## Limitations
+
+- No final held-out test metrics are stored in the repository.
+- The MedSigLIP data and pretrained encoder weights are absent.
+- The 17-disease dataset is not integrated into the research pipeline.
+- The ResNet test split is not currently evaluated or reported.
+- Fixed ResNet class-name ordering may diverge from a saved checkpoint if the dataset label set changes.
+- `tester.py` requires a relative image path and does not expose a CLI.
+- MedSigLIP classification feedback uses fixed 0.70/0.40 thresholds rather than checkpoint-tuned thresholds.
+- Feedback is deterministic template text, not medical reasoning or LLM-generated explanation.
+- No calibration, confidence intervals, subgroup analysis, or external validation are provided.
+- No demographic metadata or fairness evaluation is included.
+- No clinical expert review or prospective study has been performed.
+- No tests or continuous-integration configuration are present.
+- Hardware and library versions are not pinned, so exact numerical reproduction is not guaranteed.
+
+## Responsible Use
+
+Do not deploy ClearScan in clinical or patient-facing environments. Before any clinical consideration, future work requires:
+
+- Independent dataset validation
+- Patient-level leakage checks
+- Per-class sensitivity, specificity, AUROC, PR-AUC, F1, calibration, and confidence intervals
+- Radiologist-reviewed false positives and false negatives
+- Subgroup and fairness analysis
+- External-site testing
+- Dataset and model licensing review
+- Prospective human factors and safety evaluation
+- A reproducible software and dependency lock
+
+## License
+
+No project license is specified. Dataset and pretrained-model terms must be reviewed separately before redistribution or use.
+
+## Quick Start Checklist
+
+1. Choose either the ResNet or MedSigLIP workflow.
+2. Install the matching requirements.
+3. Download and place external data.
+4. Download MedSigLIP weights if using MedSigLIP.
+5. Run training from the documented working directory.
+6. Save commands, environment versions, dataset hashes, checkpoints, and metrics.
+7. Report development and final-test results separately.
